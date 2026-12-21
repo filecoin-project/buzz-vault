@@ -24,7 +24,7 @@ export interface PostReceiptOptions {
 }
 
 const day = (secs: number | null, fallback: string): string =>
-  secs ? new Date(secs * 1000).toISOString().split('T')[0] : fallback;
+  secs !== null ? new Date(secs * 1000).toISOString().split('T')[0] : fallback;
 
 // Formats a verified receipt from real upload results
 export function formatReceiptMessage(options: PostReceiptOptions): string {
@@ -59,8 +59,8 @@ export function formatReceiptMessage(options: PostReceiptOptions): string {
 // Reads back what Restore needs from a receipt message
 export function parseReceiptMessage(text: string): { rootCid: string; sha256: string; network: string; encrypted: boolean } {
   const rootCid = /Root CID:\W*(\w+)/.exec(text)?.[1];
-  const sha256 = /Archive SHA-256:\W*([0-9a-f]{64})/.exec(text)?.[1];
-  const network = /Network:\W*(\w+)/.exec(text)?.[1];
+  const sha256 = /Archive SHA-256:\W*([0-9a-fA-F]{64})/.exec(text)?.[1]?.toLowerCase();
+  const network = /Network:\W*([\w-]+)/.exec(text)?.[1];
   if (!rootCid || !sha256 || !network) {
     throw new Error('This is not a Buzz Vault receipt: it needs a Root CID, a Network and an Archive SHA-256 line.');
   }
