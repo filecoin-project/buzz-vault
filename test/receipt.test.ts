@@ -138,3 +138,26 @@ describe('receipt module', () => {
     expect(() => parseReceiptMessage('hello')).toThrow(/not a Buzz Vault receipt/);
   });
 });
+
+
+describe('parseReceiptMessage edge cases', () => {
+  it('preserves hyphenated network names and uppercase hex sha256', () => {
+    const hash = 'A'.repeat(64);
+    const msg = formatReceiptMessage({
+      channelId: 'ch1',
+      coverage: { eventCount: 1, oldestCreatedAt: 0, newestCreatedAt: 1700000000, attachmentCount: 0 },
+      upload: {
+        pieceCid: 'baga6ea4seaqtest',
+        rootCid: 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi',
+        providers: ['1'],
+        network: 'calibration-net',
+        sha256: hash,
+        encrypted: true,
+      },
+    });
+    expect(msg).toContain('1970-01-01 to');
+    const parsed = parseReceiptMessage(msg);
+    expect(parsed.network).toBe('calibration-net');
+    expect(parsed.sha256).toBe(hash.toLowerCase());
+  });
+});
